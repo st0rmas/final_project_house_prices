@@ -1,0 +1,178 @@
+seed: &seed 42
+model: mlp
+
+preprocessing:
+  linreg: scaled_onehot
+  ridge: scaled_onehot
+  lasso: scaled_onehot
+  elastic_net: scaled_onehot
+  knn: scaled_onehot
+  decision_tree: onehot
+  random_forest: onehot
+  catboost: catboost
+  lightgbm: onehot
+  xgboost: onehot
+  mlp: scaled_onehot
+
+data:
+  train_path: data/train.csv
+  test_path: data/test.csv
+  target: SalePrice
+  remove_outliers: true
+
+validation:
+  use_cv: true
+  n_splits: 5
+  shuffle: true
+  val_size: 0.2
+
+models:
+  linreg:
+    n_jobs: -1
+
+  ridge:
+    alpha: 1.5
+    max_iter: 1000
+
+  lasso:
+    alpha: 0.0005
+    max_iter: 10000
+
+  elastic_net:
+    alpha: 0.0005
+    l1_ratio: 0.95
+    max_iter: 10000
+
+  knn:
+    n_neighbors: 9
+    weights: uniform
+    metric: euclidean
+    n_jobs: -1
+    algorithm: brute
+
+  decision_tree:
+    criterion: squared_error
+    max_depth: 15
+    max_features: 0.5
+    min_samples_leaf: 5
+    min_samples_split: 20
+    random_state: *seed
+
+  random_forest:
+    criterion: squared_error
+    max_depth: 15
+    max_features: 0.3
+    min_samples_leaf: 1
+    min_samples_split: 2
+    max_samples: 1.0
+    n_estimators: 500
+    bootstrap: True
+    random_state: *seed
+
+  catboost:
+    depth: 6
+    iterations: 500
+    l2_leaf_reg: 10
+    learning_rate: 0.07
+    random_strength: 2
+    border_count: 32
+    bootstrap_type: Bayesian
+    bagging_temperature: 0
+    verbose: false
+
+  lightgbm:
+    subsample_freq: 1
+    subsample: 0.6
+    reg_lambda: 0.1
+    reg_alpha: 0.01
+    num_leaves: 20
+    n_estimators: 500
+    min_split_gain: 0.1
+    min_child_samples: 15
+    max_depth: 6
+    learning_rate: 0.07
+    colsample_bytree: 0.5
+    verbosity: -1
+    n_jobs: -1
+
+
+  xgboost:
+    objective: reg:squarederror
+    n_estimators: 1500
+    learning_rate: 0.07
+    max_depth: 2
+    min_child_weight: 2
+    subsample: 0.8
+    colsample_bytree: 0.8
+    reg_alpha: 0.1
+    reg_lambda: 5
+    gamma: 0.001
+    random_state: *seed
+    n_jobs: 4
+    verbosity: 0
+
+mlp:
+  hidden_sizes: [128, 64]
+  batch_norm: false
+  dropout: 0.2
+  batch_size: 32
+  epochs: 100
+
+  optimizer:
+    name: adam
+    params:
+      lr: 0.0003
+      weight_decay: 0.001
+
+  loss:
+    name: mse
+    params: {}
+
+  activation:
+    name: tanh
+    params: {}
+
+  scheduler:
+    enabled: true
+    name: plateau
+    params:
+      mode: min
+      factor: 0.3
+      patience: 10
+      threshold: 0.0001
+      threshold_mode: abs
+      min_lr: 0.00001
+
+  early_stopping:
+    enabled: true
+    patience: 15
+    min_delta: 0.0001
+
+ensemble:
+  active: true
+
+stacking:
+  models:
+    - elastic_net
+    - catboost
+    - mlp
+
+  meta_model:
+    name: elastic_net
+    params:
+      alpha: 0.0005
+      l1_ratio: 0.95
+      max_iter: 10000
+
+output:
+  dir: results
+  models_dir: models
+  plots_dir: plots
+  tracking_dir: tracking
+  metrics_path: results/metrics.csv
+  save_best_model: false
+
+logging:
+  level: INFO
+  save_to_file: true
+  dir: logs

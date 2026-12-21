@@ -1,0 +1,25 @@
+# Локальное окружение и редакторы
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.idea/
+.vscode/
+.DS_Store
+
+# Данные и доступ к Kaggle
+/data/
+house-prices-advanced-regression-techniques*.zip
+.kaggle/
+kaggle.json
+access_token
+.env
+.env.*
+
+# Артефакты обучения
+/results/
+/logs/
+catboost_info/
+
+# Исходные заметки перенесены в README
+/house prices.md
