@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import numpy as np
-import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 
 
 def save_learning_curves(histories, output_dir):
@@ -14,7 +14,8 @@ def save_learning_curves(histories, output_dir):
         ("loss", "Loss"),
         ("rmse", "RMSE")
     ]:
-        fig, ax = plt.subplots(figsize=(12, 6))
+        fig = Figure(figsize=(12, 6))
+        ax = fig.subplots()
 
         for split, color in [
             ("train", "tab:blue"),
@@ -101,5 +102,3 @@ def save_learning_curves(histories, output_dir):
 
         fig.tight_layout()
         fig.savefig(output_dir / f"{metric}.png", dpi=150)
-
-        plt.close(fig)
